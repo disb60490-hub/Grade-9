@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 9 Website Dev Quiz &amp; Study Hub — HTML Forms, CSS &amp; Responsive Design</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              800: '#112240',
+              900: '#0a192f',
+              950: '#060f1d',
+            },
+            gold: {
+              400: '#e5c158',
+              500: '#d4af37',
+              600: '#b59224',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 3D Flip Card styles for Flashcard Mode */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Confetti particle animation */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s ease-out forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Academic Header -->
+  <header class="bg-navy-900 text-white border-b-4 border-gold-500 shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Delta International School Emblem -->
+        <div class="w-11 h-12 rounded-xl bg-navy-950 border border-gold-500/60 flex flex-col items-center justify-center shadow-inner shrink-0">
+          <span class="text-[9px] font-bold tracking-widest text-gold-400 uppercase">DELTA</span>
+          <span class="text-lg font-serif font-bold text-gold-500 leading-none mt-0.5">&delta;</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30">
+              Grade 9 • Computer Science
+            </span>
+            <span class="text-xs text-slate-300 hidden sm:inline">Unit 2: Creating a Website — HTML Forms, CSS &amp; Responsive Design</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
+            Grade 9 Website Dev Quiz &amp; Study Hub
+          </h1>
+        </div>
+      </div>
+
+      <!-- Live Score & Progress Summary Pill -->
+      <div class="flex items-center gap-3 bg-navy-800/90 border border-slate-700/80 px-4 py-2 rounded-2xl self-start md:self-auto">
+        <div class="text-right">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Score</div>
+          <div class="text-sm sm:text-base font-bold text-white">
+            <span id="score-correct" class="text-emerald-400">0</span>
+            <span class="text-slate-400">/</span>
+            <span id="score-total">15</span>
+            <span class="text-xs font-normal text-slate-400 ml-1">(<span id="score-percent">0</span>% Acc.)</span>
+          </div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <button onclick="resetProgress()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition active:scale-95" title="Clear all answers and start over">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Progress Bar -->
+    <div class="w-full bg-navy-950 h-1.5">
+      <div id="top-progress-bar" class="bg-gradient-to-r from-gold-500 to-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Collapsible Interactive Live Web Dev Playground -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button onclick="toggleWebLab()" class="w-full px-5 py-4 flex items-center justify-between bg-gradient-to-r from-slate-900 to-navy-900 text-white hover:opacity-95 transition text-left">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-lg">🌐</span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base flex items-center gap-2 flex-wrap">
+              Interactive Live Web Dev Playground
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">HTML Forms + CSS + @media</span>
+            </h2>
+            <p class="text-xs text-slate-300">
+              Experiment with <code class="font-mono text-gold-400">&lt;fieldset&gt;</code>, <code class="font-mono text-gold-400">placeholder</code>, <code class="font-mono text-gold-400">.class</code> colors, and <code class="font-mono text-gold-400">@media (max-width: 800px)</code>!
+            </p>
+          </div>
+        </div>
+        <span id="weblab-chevron" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/10 text-gold-400 shrink-0">
+          Open Lab ▼
+        </span>
+      </button>
+
+      <div id="weblab-body" class="hidden border-t border-slate-200 bg-slate-50/80">
+        <!-- Playground Inner Tabs -->
+        <div class="px-5 pt-4 flex flex-wrap gap-2 border-b border-slate-200 bg-white">
+          <button id="lab-tab-form" onclick="switchLabTab('form')" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition">
+            1. HTML Form Preview (&lt;fieldset&gt; &amp; action)
+          </button>
+          <button id="lab-tab-responsive" onclick="switchLabTab('responsive')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition">
+            2. CSS &amp; Responsive Viewport (@media max-width: 800px)
+          </button>
+        </div>
+
+        <!-- TAB 1: HTML FORM PREVIEW -->
+        <div id="lab-panel-form" class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Live Rendered Form -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Browser Output</span>
+              <span class="text-xs font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
+                &lt;form action="/submit"&gt;
+              </span>
+            </div>
+
+            <form onsubmit="handleDemoFormSubmit(event)" class="space-y-4">
+              <fieldset class="border-2 border-indigo-200 rounded-xl p-4 bg-indigo-50/30 space-y-3.5">
+                <legend class="px-2.5 py-0.5 text-xs font-bold text-indigo-900 bg-indigo-100 rounded-md border border-indigo-200">
+                  &lt;legend&gt; Student Contact &amp; Login Info &lt;/legend&gt;
+                </legend>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name <span class="font-mono text-[11px] text-slate-400">(type="text")</span>
+                    </label>
+                    <input
+                      id="demo-name"
+                      type="text"
+                      required
+                      placeholder="e.g., Badr Ahmed"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">
+                      School Email <span class="font-mono text-[11px] text-slate-400">(type="email")</span>
+                    </label>
+                    <input
+                      id="demo-email"
+                      type="email"
+                      required
+                      placeholder="student@deltaschool.edu"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-xs font-semibold text-slate-700">
+                      Portal Password <span class="font-mono text-[11px] text-slate-400">(type="<span id="pwd-type-label">password</span>")</span>
+                    </label>
+                    <button type="button" onclick="toggleDemoPassword()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                      <span id="pwd-toggle-text">Peek at hidden characters 👁</span>
+                    </button>
+                  </div>
+                  <input
+                    id="demo-password"
+                    type="password"
+                    value="DeltaGrade9!"
+                    placeholder="Enter secret password"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </fieldset>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                  Submit Form (action="/submit")
+                </button>
+                <span class="text-xs text-slate-500">Notice how <code class="font-mono text-slate-700">placeholder</code> disappears when you type!</span>
+              </div>
+            </form>
+
+            <!-- Simulated Form Action Submission Banner -->
+            <div id="demo-form-output" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-mono">
+            </div>
+          </div>
+
+          <!-- HTML Source Code Breakdown -->
+          <div class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl p-4 font-mono text-xs leading-relaxed shadow-inner space-y-2 overflow-x-auto">
+            <div class="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2 mb-2">
+              <span>index.html (Worksheet 8 Concepts)</span>
+              <span class="text-[11px] text-gold-400">HTML5 Form</span>
+            </div>
+<pre class="text-[11px] sm:text-xs text-sky-200"><code>&lt;<span class="text-pink-400">form</span> <span class="text-amber-300">action</span>=<span class="text-emerald-300">"/submit"</span> <span class="text-amber-300">method</span>=<span class="text-emerald-300">"POST"</span>&gt;
+  &lt;<span class="text-pink-400">fieldset</span>&gt;
+    &lt;<span class="text-pink-400">legend</span>&gt;Student Info&lt;/<span class="text-pink-400">legend</span>&gt;
+    &lt;<span class="text-pink-400">input</span> <span class="text-amber-300">type</span>=<span class="text-emerald-300">"text"</span>
+           <span class="text-amber-300">placeholder</span>=<span class="text-emerald-300">"e.g., Badr Ahmed"</span>&gt;
+    &lt;<span class="text-pink-400">input</span> <span class="text-amber-300">type</span>=<span class="text-emerald-300">"password"</span>
+           <span class="text-amber-300">placeholder</span>=<span class="text-emerald-300">"Secret password"</span>&gt;
+  &lt;/<span class="text-pink-400">fieldset</span>&gt;
+  &lt;<span class="text-pink-400">button</span> <span class="text-amber-300">type</span>=<span class="text-emerald-300">"submit"</span>&gt;Submit&lt;/<span class="text-pink-400">button</span>&gt;
+&lt;/<span class="text-pink-400">form</span>&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- TAB 2: CSS & RESPONSIVE VIEWPORT SIMULATOR -->
+        <div id="lab-panel-responsive" class="hidden p-5 space-y-4">
+          <!-- Controls Row -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Viewport Width Slider & Presets -->
+            <div class="space-y-2 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="viewport-slider" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Simulated Screen Width: <span id="viewport-width-readout" class="text-navy-900 font-mono text-sm">960px</span>
+                </label>
+                <div class="flex gap-1.5">
+                  <button onclick="setSimWidth(360)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-semibold transition">
+                    📱 Mobile (360px)
+                  </button>
+                  <button onclick="setSimWidth(768)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-semibold transition">
+                    📟 Tablet (768px)
+                  </button>
+                  <button onclick="setSimWidth(1024)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-semibold transition">
+                    🖥 Desktop (1024px)
+                  </button>
+                </div>
+              </div>
+              <input
+                id="viewport-slider"
+                type="range"
+                min="320"
+                max="1100"
+                value="960"
+                oninput="updateViewportSim(this.value)"
+                class="w-full accent-navy-900 cursor-pointer"
+              />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                <span>320px</span>
+                <span class="text-amber-600 font-bold">▲ Breakpoint: max-width: 800px</span>
+                <span>1100px</span>
+              </div>
+            </div>
+
+            <!-- CSS Color Format & Class Selector Controls -->
+            <div class="flex flex-wrap items-center gap-3 pt-2 lg:pt-0 lg:border-l lg:border-slate-200 lg:pl-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">CSS Color Syntax (WS 9)</div>
+                <div class="flex gap-1.5">
+                  <button onclick="setSimColor('royalblue', 'Color Name: royalblue')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-mono text-xs font-semibold">
+                    royalblue
+                  </button>
+                  <button onclick="setSimColor('rgb(5, 150, 105)', 'RGB: rgb(5, 150, 105)')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-mono text-xs font-semibold">
+                    rgb(...)
+                  </button>
+                  <button onclick="setSimColor('#7c3aed', 'Hex Code: #7c3aed')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-mono text-xs font-semibold">
+                    #7c3aed
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Class Selector</div>
+                <button id="sim-class-btn" onclick="toggleSimClassStyle()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-mono text-xs font-semibold shadow-sm transition">
+                  .highlight-card: ON
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulated Responsive Preview Window -->
+          <div class="bg-slate-200/80 rounded-2xl p-3 sm:p-4 border border-slate-300 overflow-x-auto">
+            <div id="sim-browser-frame" class="mx-auto bg-white rounded-xl border-2 border-slate-400 shadow-md transition-all duration-150 overflow-hidden" style="width: 100%; max-width: 960px;">
+              <!-- Browser Top Bar -->
+              <div class="bg-slate-100 px-3.5 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span id="sim-color-readout" class="ml-2 font-mono text-[11px] text-slate-600">Color Name: royalblue</span>
+                </div>
+                <span id="media-query-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                  Desktop Mode (&gt; 800px) — 2-Column Grid
+                </span>
+              </div>
+
+              <!-- Preview Content -->
+              <div class="p-4 space-y-3">
+                <div id="sim-cards-grid" class="grid grid-cols-2 gap-3 transition-all">
+                  <div class="sim-card rounded-xl p-4 text-white transition-all shadow-sm" style="background-color: royalblue;">
+                    <div class="text-xs font-mono opacity-80">.highlight-card #1</div>
+                    <div class="font-bold text-sm sm:text-base mt-1">Responsive Flexbox / Grid Box</div>
+                    <p class="text-xs opacity-90 mt-1">When width &le; 800px, <code class="font-mono underline">@media (max-width: 800px)</code> stacks these cards vertically!</p>
+                  </div>
+                  <div class="sim-card rounded-xl p-4 text-white transition-all shadow-sm" style="background-color: royalblue;">
+                    <div class="text-xs font-mono opacity-80">.highlight-card #2</div>
+                    <div class="font-bold text-sm sm:text-base mt-1">Viewport Meta Enabled</div>
+                    <p class="text-xs opacity-90 mt-1"><code class="font-mono">&lt;meta name="viewport"&gt;</code> prevents desktop zooming on mobile screens.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar: Worksheet Filter Tabs & Study Mode Switcher -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Worksheet Filter Tabs -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Select Worksheet / Lesson Topic</label>
+          <div class="flex flex-wrap gap-2" id="filter-buttons">
+            <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-navy-900 text-white shadow-sm">
+              All Questions (15)
+            </button>
+            <button data-filter="ws8" onclick="setFilter('ws8')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Worksheet 8: HTML Forms (5)
+            </button>
+            <button data-filter="ws9" onclick="setFilter('ws9')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Worksheet 9: Styling with CSS (5)
+            </button>
+            <button data-filter="ws10" onclick="setFilter('ws10')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Worksheet 10: Responsive Design (5)
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Switcher & Quick Study Tools -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-5 border-t lg:border-t-0 border-slate-100">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="mode-quiz-btn" onclick="setMode('quiz')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition">
+              Practice Quiz
+            </button>
+            <button id="mode-flashcard-btn" onclick="setMode('flashcard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition">
+              Flashcards
+            </button>
+          </div>
+
+          <button id="reveal-all-btn" onclick="toggleRevealAll()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+            Show Answer Key
+          </button>
+
+          <button id="retry-wrong-btn" onclick="retryIncorrect()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            Retry Missed (<span id="missed-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Context Banner for Active Worksheet -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+        <div id="worksheet-meta-text">
+          Showing all <strong>15 questions</strong> across Worksheets 8, 9, and 10 (Unit 2: Creating a Website).
+        </div>
+        <div class="font-mono text-[11px] text-slate-500 shrink-0" id="visible-count-badge">
+          15 items displayed
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz View Container -->
+    <section id="quiz-container" class="space-y-4">
+      <!-- Question cards dynamically injected here -->
+    </section>
+
+    <!-- Flashcard View Container -->
+    <section id="flashcard-container" class="hidden max-w-2xl mx-auto space-y-5 py-2">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span id="fc-counter">Card 1 of 15</span>
+        <span id="fc-worksheet-tag" class="px-2.5 py-1 rounded-full bg-navy-900 text-gold-400">Worksheet 8</span>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none">
+        <div id="fc-inner" class="relative w-full min-h-[300px] transform-style-3d">
+          <!-- Front -->
+          <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Question</span>
+              <span class="text-xs text-indigo-600 font-medium bg-indigo-50 px-2.5 py-1 rounded-lg">Click card to flip ↻</span>
+            </div>
+            <div id="fc-front-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed my-4">
+              Question text...
+            </div>
+            <div id="fc-front-options" class="text-xs sm:text-sm text-slate-500 font-medium space-y-1">
+              Options...
+            </div>
+          </div>
+
+          <!-- Back -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-navy-900 text-white rounded-3xl border-2 border-gold-500 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Correct Answer</span>
+              <span class="text-xs text-slate-300 bg-white/10 px-2.5 py-1 rounded-lg">Click to flip back ↺</span>
+            </div>
+            <div class="my-4 space-y-3">
+              <div id="fc-back-answer" class="text-xl sm:text-2xl font-extrabold text-emerald-400">
+                Answer
+              </div>
+              <p id="fc-back-explanation" class="text-sm text-slate-200 leading-relaxed bg-white/5 p-3.5 rounded-2xl border border-white/10">
+                Explanation...
+              </p>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">
+              Delta International School • Grade 9 Web Development Deck
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Navigation -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="prevFlashcard()" class="flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 font-semibold text-sm text-slate-700 shadow-sm transition active:scale-95">
+          ← Previous
+        </button>
+        <button onclick="flipFlashcard()" class="py-3 px-5 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-sm transition active:scale-95">
+          Flip Card
+        </button>
+        <button onclick="nextFlashcard()" class="flex-1 py-3 px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+          Next →
+        </button>
+      </div>
+    </section>
+
+    <!-- Celebration / Completion Banner (when all 15 questions are answered) -->
+    <section id="completion-banner" class="hidden relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border-2 border-gold-500/70 shadow-xl text-center space-y-4">
+      <div id="confetti-layer" class="inset-0 absolute pointer-events-none"></div>
+      <div class="relative z-10 space-y-4">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold-500/20 border border-gold-400 text-3xl">
+          🎉
+        </div>
+        <h3 class="text-2xl font-extrabold tracking-tight">All 15 Questions Completed!</h3>
+        <p id="completion-summary-text" class="text-slate-200 max-w-xl mx-auto text-sm sm:text-base">
+          You completed all 15 questions across Worksheets 8, 9, and 10.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="retryIncorrect()" id="banner-retry-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm transition">
+            Practice Missed Questions
+          </button>
+          <button onclick="resetProgress()" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
+            Restart Full Quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      Delta International School • Grade 9 Computer Science (Unit 2: Creating a Website — HTML Forms, CSS &amp; Responsive Design) • Interactive Study Resource
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * All 15 Exact Questions across Grade 9 Worksheets 8, 9, and 10.
+     * Preserves exact option lettering (A-D for Worksheet 8, a-d for Worksheets 9 & 10),
+     * restored tag names in Q7 (<head>, <body>, <footer>, <title>), and detailed explanations.
+     */
+    const QUESTIONS = [
+      // ================= WORKSHEET 8 (Unit 2, Lesson 3: Creating a Form with HTML) =================
+      {
+        id: 'ws8-q1',
+        worksheet: 'ws8',
+        worksheetLabel: 'Worksheet 8',
+        lessonTag: 'Lesson 3: Creating a Form with HTML',
+        qNum: 1,
+        question: 'What is the primary purpose of an HTML form?',
+        options: [
+          'To create animations on a web page.',
+          'To collect data from users through input fields.',
+          'To apply styles to web page elements.',
+          'To link external JavaScript files.'
+        ],
+        optionLetters: ['A', 'B', 'C', 'D'],
+        correctIndex: 1,
+        explanation: 'HTML forms gather user input (such as names, emails, passwords, and messages) using form controls so the data can be submitted and processed.'
+      },
+      {
+        id: 'ws8-q2',
+        worksheet: 'ws8',
+        worksheetLabel: 'Worksheet 8',
+        lessonTag: 'Lesson 3: Creating a Form with HTML',
+        qNum: 2,
+        question: 'Which attribute in the <form> tag is used to specify the URL where the form data is sent for processing?',
+        options: [
+          'method',
+          'target',
+          'action',
+          'href'
+        ],
+        optionLetters: ['A', 'B', 'C', 'D'],
+        correctIndex: 2,
+        explanation: 'The `action` attribute defines the destination URL/server endpoint where the submitted form data is sent for processing.'
+      },
+      {
+        id: 'ws8-q3',
+        worksheet: 'ws8',
+        worksheetLabel: 'Worksheet 8',
+        lessonTag: 'Lesson 3: Creating a Form with HTML',
+        qNum: 3,
+        question: 'What does the <input type="password"> field do in an HTML form?',
+        options: [
+          'It allows users to enter a secure username.',
+          'It hides the entered text, replacing it with symbols for security.',
+          "It verifies the user's email address automatically.",
+          'It provides a multi-line text box for entering a message.'
+        ],
+        optionLetters: ['A', 'B', 'C', 'D'],
+        correctIndex: 1,
+        explanation: 'Setting `type="password"` masks characters as dots or asterisks on screen so onlookers cannot read sensitive passwords.'
+      },
+      {
+        id: 'ws8-q4',
+        worksheet: 'ws8',
+        worksheetLabel: 'Worksheet 8',
+        lessonTag: 'Lesson 3: Creating a Form with HTML',
+        qNum: 4,
+        question: 'What is the purpose of the placeholder attribute in form fields?',
+        options: [
+          'It sets the maximum length of input.',
+          'It defines default text to guide the user on what to enter.',
+          'It makes the input field mandatory.',
+          'It sends form data automatically when the user clicks Submit.'
+        ],
+        optionLetters: ['A', 'B', 'C', 'D'],
+        correctIndex: 1,
+        explanation: 'The `placeholder` attribute displays a short hint inside an empty input box describing the expected value until the user starts typing.'
+      },
+      {
+        id: 'ws8-q5',
+        worksheet: 'ws8',
+        worksheetLabel: 'Worksheet 8',
+        lessonTag: 'Lesson 3: Creating a Form with HTML',
+        qNum: 5,
+        question: 'Which HTML tag is used to group related fields together within a form?',
+        options: [
+          '<fieldset>',
+          '<legend>',
+          '<group>',
+          '<section>'
+        ],
+        optionLetters: ['A', 'B', 'C', 'D'],
+        correctIndex: 0,
+        explanation: '`<fieldset>` groups related form inputs together visually and semantically (often paired with `<legend>` to title the group).'
+      },
+
+      // ================= WORKSHEET 9 (Unit 2, Lesson: Styling a Website with CSS) =================
+      {
+        id: 'ws9-q1',
+        worksheet: 'ws9',
+        worksheetLabel: 'Worksheet 9',
+        lessonTag: 'Lesson: Styling a Website with CSS',
+        qNum: 1,
+        question: 'Why are external stylesheets recommended for larger projects?',
+        options: [
+          'They allow styling of one element at a time.',
+          'They apply inline styles directly to elements.',
+          'They help maintain consistency across multiple pages.',
+          'They cannot be overridden by other styles.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 2,
+        explanation: 'Linking a single `.css` external stylesheet across multiple HTML pages keeps design consistent and lets you update the entire site’s look from one file.'
+      },
+      {
+        id: 'ws9-q2',
+        worksheet: 'ws9',
+        worksheetLabel: 'Worksheet 9',
+        lessonTag: 'Lesson: Styling a Website with CSS',
+        qNum: 2,
+        question: 'In which section of an HTML document are internal CSS styles located?',
+        options: [
+          'The <head> section of an HTML document',
+          'The <body> section of an HTML document',
+          'The <footer> section of an HTML document',
+          'The <title> section of an HTML document'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 0,
+        explanation: 'Internal CSS is written inside a `<style>` element placed within the `<head>` section of an HTML document.'
+      },
+      {
+        id: 'ws9-q3',
+        worksheet: 'ws9',
+        worksheetLabel: 'Worksheet 9',
+        lessonTag: 'Lesson: Styling a Website with CSS',
+        qNum: 3,
+        question: 'In a CSS rule, what is the purpose of the selector?',
+        options: [
+          'To specify the value for a property.',
+          'To identify the HTML elements to which the styles will be applied.',
+          'To define the layout of the web page',
+          'To set the syntax for writing CSS rules.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'A CSS selector (like `p`, `.card`, or `#header`) targets the specific HTML elements that will receive the rule’s style declarations.'
+      },
+      {
+        id: 'ws9-q4',
+        worksheet: 'ws9',
+        worksheetLabel: 'Worksheet 9',
+        lessonTag: 'Lesson: Styling a Website with CSS',
+        qNum: 4,
+        question: 'How can the color property in CSS be defined?',
+        options: [
+          'With a color name',
+          'With an RGB value',
+          'With a hexadecimal code',
+          'With all of the above'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 3,
+        explanation: 'CSS supports standard color names (e.g., `red`), RGB values (e.g., `rgb(255, 0, 0)`), and hexadecimal codes (e.g., `#ff0000`).'
+      },
+      {
+        id: 'ws9-q5',
+        worksheet: 'ws9',
+        worksheetLabel: 'Worksheet 9',
+        lessonTag: 'Lesson: Styling a Website with CSS',
+        qNum: 5,
+        question: 'Which selector is used to style all elements with a specific class in CSS?',
+        options: [
+          'The type selector',
+          'The class selector',
+          'The id selector',
+          'The group selector'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'The class selector (written with a dot prefix, such as `.btn`) applies styles to every HTML element carrying that `class` attribute.'
+      },
+
+      // ================= WORKSHEET 10 (Unit 2, Lesson 5: Creating a Responsive Website) =================
+      {
+        id: 'ws10-q1',
+        worksheet: 'ws10',
+        worksheetLabel: 'Worksheet 10',
+        lessonTag: 'Lesson 5: Creating a Responsive Website',
+        qNum: 1,
+        question: 'What is the primary purpose of responsive design?',
+        options: [
+          'To create multiple versions of a website for different devices.',
+          "To adapt the website's layout and content to various screen sizes.",
+          'To design websites only for desktop screens.',
+          'To focus only on user interaction.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'Responsive web design uses flexible grids, images, and CSS media queries so a single website adapts smoothly to phones, tablets, and desktops.'
+      },
+      {
+        id: 'ws10-q2',
+        worksheet: 'ws10',
+        worksheetLabel: 'Worksheet 10',
+        lessonTag: 'Lesson 5: Creating a Responsive Website',
+        qNum: 2,
+        question: 'What happens if a web page lacks a viewport tag?',
+        options: [
+          'It will fit perfectly on mobile devices.',
+          'It will display as it would on a desktop and require zooming.',
+          'It will scale automatically based on device width.',
+          'It will not load, and an error message will be displayed.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'Without `<meta name="viewport" content="width=device-width, initial-scale=1.0">`, mobile browsers render the page at a wide desktop width and shrink it down, forcing users to pinch and zoom.'
+      },
+      {
+        id: 'ws10-q3',
+        worksheet: 'ws10',
+        worksheetLabel: 'Worksheet 10',
+        lessonTag: 'Lesson 5: Creating a Responsive Website',
+        qNum: 3,
+        question: 'What is the primary purpose of a media query?',
+        options: [
+          'To load additional content.',
+          'To apply specific styles based on screen size or resolution.',
+          'To optimize how images display on various devices.',
+          'To change the structure of the HTML.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'CSS `@media` queries check device characteristics (like viewport width or orientation) and apply tailored CSS rules when those conditions are met.'
+      },
+      {
+        id: 'ws10-q4',
+        worksheet: 'ws10',
+        worksheetLabel: 'Worksheet 10',
+        lessonTag: 'Lesson 5: Creating a Responsive Website',
+        qNum: 4,
+        question: 'Where can media queries be placed?',
+        options: [
+          'Inside HTML files only',
+          'Inside external CSS files only',
+          'Inside HTML files and external CSS files',
+          'Within JavaScript'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 2,
+        explanation: 'Media queries can be written inside external `.css` stylesheets, inside `<style>` tags in HTML files, or even on `<link media="...">` tags in HTML.'
+      },
+      {
+        id: 'ws10-q5',
+        worksheet: 'ws10',
+        worksheetLabel: 'Worksheet 10',
+        lessonTag: 'Lesson 5: Creating a Responsive Website',
+        qNum: 5,
+        question: 'What happens when a media query for max-width: 800px is applied?',
+        options: [
+          'Styles are applied only if the screen width is larger than 800px.',
+          'Styles are applied only if the screen width is 800px or smaller.',
+          'The screen width is automatically resized to 800px.',
+          'The styles are ignored.'
+        ],
+        optionLetters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: '`max-width: 800px` sets an upper limit—meaning the enclosed CSS rules activate whenever the browser viewport width is 800px or narrower (such as tablets and phones).'
+      }
+    ];
+
+    // Application State
+    let state = {
+      filter: 'all',          // 'all' | 'ws8' | 'ws9' | 'ws10' | 'missed'
+      mode: 'quiz',           // 'quiz' | 'flashcard'
+      revealAll: false,
+      userAnswers: {},        // { [questionId]: selectedIndex }
+      fcIndex: 0,
+      fcFlipped: false,
+      confettiShown: false
+    };
+
+    // Load saved progress from localStorage if available
+    try {
+      const saved = localStorage.getItem('grade9_webdev_quiz_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          state.userAnswers = parsed.userAnswers || {};
+        }
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('grade9_webdev_quiz_state_v1', JSON.stringify({
+          userAnswers: state.userAnswers
+        }));
+      } catch (e) {}
+    }
+
+    // Format inline code tags cleanly so `<form>`, `<fieldset>`, `@media (max-width: 800px)`, etc. render in crisp monospace
+    function formatRichText(str) {
+      let escaped = String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      // Highlight backtick-wrapped snippets if present
+      escaped = escaped.replace(/`([^`]+)`/g, '<code class="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-slate-100 text-indigo-800 border border-slate-200/80">$1</code>');
+
+      // Highlight HTML tags like &lt;form&gt;, &lt;fieldset&gt;, &lt;input type=&quot;password&quot;&gt;, &lt;head&gt;, etc.
+      escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9\-]+(?:\s+[^&]+?)?&gt;)/g, '<code class="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-slate-100 text-pink-700 border border-slate-200/80">$1</code>');
+
+      // Highlight placeholder and max-width: 800px tokens when standalone
+      escaped = escaped.replace(/\b(placeholder|max-width:\s*800px)\b/g, '<code class="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-slate-100 text-indigo-800 border border-slate-200/80">$1</code>');
+
+      return escaped;
+    }
+
+    function getFilteredQuestions() {
+      if (state.filter === 'all') {
+        return QUESTIONS;
+      }
+      if (state.filter === 'missed') {
+        return QUESTIONS.filter(q => {
+          const ans = state.userAnswers[q.id];
+          return ans !== undefined && ans !== q.correctIndex;
+        });
+      }
+      return QUESTIONS.filter(q => q.worksheet === state.filter);
+    }
+
+    // Update top score metrics, accuracy %, progress bar, and completion celebration
+    function updateScoreboard() {
+      let totalCorrect = 0;
+      let totalAttempted = 0;
+      let totalMissed = 0;
+
+      QUESTIONS.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        if (ans !== undefined) {
+          totalAttempted++;
+          if (ans === q.correctIndex) {
+            totalCorrect++;
+          } else {
+            totalMissed++;
+          }
+        }
+      });
+
+      const accuracyPct = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+      const completionPct = Math.round((totalAttempted / QUESTIONS.length) * 100);
+
+      document.getElementById('score-correct').textContent = totalCorrect;
+      document.getElementById('score-total').textContent = QUESTIONS.length;
+      document.getElementById('score-percent').textContent = accuracyPct;
+      document.getElementById('top-progress-bar').style.width = `${completionPct}%`;
+
+      // Retry missed button visibility
+      const retryBtn = document.getElementById('retry-wrong-btn');
+      const missedCountSpan = document.getElementById('missed-count');
+      if (totalMissed > 0) {
+        retryBtn.classList.remove('hidden');
+        missedCountSpan.textContent = totalMissed;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      // Completion banner when all 15 questions are answered
+      const banner = document.getElementById('completion-banner');
+      if (totalAttempted === QUESTIONS.length && state.mode === 'quiz') {
+        banner.classList.remove('hidden');
+        document.getElementById('completion-summary-text').innerHTML =
+          `You scored <strong class="text-emerald-400">${totalCorrect} out of ${QUESTIONS.length} (${accuracyPct}% Accuracy)</strong> across Worksheets 8, 9, and 10!`;
+        const bannerRetry = document.getElementById('banner-retry-btn');
+        if (totalMissed > 0) {
+          bannerRetry.classList.remove('hidden');
+        } else {
+          bannerRetry.classList.add('hidden');
+        }
+        if (!state.confettiShown) {
+          state.confettiShown = true;
+          launchConfetti();
+        }
+      } else {
+        banner.classList.add('hidden');
+        state.confettiShown = false;
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#d4af37', '#34d399', '#38bdf8', '#f472b6', '#fbbf24'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${Math.random() * 20}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        layer.appendChild(piece);
+      }
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isMatch = btn.dataset.filter === state.filter;
+        if (isMatch) {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-navy-900 text-white shadow-sm';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+
+      const metaMap = {
+        all: 'Showing all <strong>15 questions</strong> across Worksheets 8, 9, and 10 (Unit 2: Creating a Website).',
+        ws8: '<strong>Worksheet 8</strong> (11/10/2026) — Unit 2, Lesson 3: Creating a Form with HTML (<code class="font-mono">&lt;form&gt;</code>, <code class="font-mono">action</code>, <code class="font-mono">placeholder</code>, <code class="font-mono">&lt;fieldset&gt;</code>).',
+        ws9: '<strong>Worksheet 9</strong> (18/10/2026) — Unit 2, Lesson: Styling a Website with CSS (External Stylesheets, <code class="font-mono">&lt;head&gt;</code>, Selectors &amp; Colors).',
+        ws10: '<strong>Worksheet 10</strong> (25/10/2026) — Unit 2, Lesson 5: Creating a Responsive Website (Viewport Meta Tag &amp; <code class="font-mono">@media (max-width: 800px)</code>).',
+        missed: 'Showing only the <strong>questions you missed</strong> so you can review and master them.'
+      };
+
+      const visible = getFilteredQuestions();
+      document.getElementById('worksheet-meta-text').innerHTML = metaMap[state.filter] || '';
+      document.getElementById('visible-count-badge').textContent = `${visible.length} item${visible.length === 1 ? '' : 's'} displayed`;
+    }
+
+    // Render Practice Quiz Cards
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const visible = getFilteredQuestions();
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <div class="text-3xl">🎉</div>
+            <h3 class="text-lg font-bold text-slate-800">No missed questions right now!</h3>
+            <p class="text-sm text-slate-500">Great job! Switch back to another worksheet tab to keep practicing.</p>
+            <button onclick="setFilter('all')" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold">
+              View All 15 Questions
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map((q, idx) => {
+        const userChoice = state.userAnswers[q.id];
+        const isAnswered = userChoice !== undefined;
+        const showFeedback = isAnswered || state.revealAll;
+        const isUserCorrect = userChoice === q.correctIndex;
+
+        let cardBorder = 'border-slate-200';
+        if (isAnswered) {
+          cardBorder = isUserCorrect ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-rose-300 ring-1 ring-rose-100';
+        } else if (state.revealAll) {
+          cardBorder = 'border-amber-300';
+        }
+
+        const badgeColor =
+          q.worksheet === 'ws8' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+          q.worksheet === 'ws9' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+          'bg-emerald-50 text-emerald-800 border-emerald-200';
+
+        const optionsHtml = q.options.map((optText, optIdx) => {
+          const letter = q.optionLetters[optIdx];
+          let btnClasses = 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-800';
+          let badgeClasses = 'bg-slate-100 text-slate-600 border-slate-200';
+          let statusIcon = '';
+
+          if (showFeedback) {
+            if (optIdx === q.correctIndex) {
+              btnClasses = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold';
+              badgeClasses = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = '<span class="ml-auto text-emerald-600 font-bold text-sm shrink-0">✓ Correct</span>';
+            } else if (isAnswered && optIdx === userChoice) {
+              btnClasses = 'border-rose-500 bg-rose-50/90 text-rose-950';
+              badgeClasses = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = '<span class="ml-auto text-rose-600 font-bold text-sm shrink-0">✕ Your Answer</span>';
+            } else {
+              btnClasses = 'border-slate-200 bg-slate-50/60 text-slate-400';
+              badgeClasses = 'bg-slate-100 text-slate-400 border-slate-200';
+            }
+          }
+
+          return `
+            <button
+              onclick="selectAnswer('${q.id}', ${optIdx})"
+              class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3 active:scale-[0.99] ${btnClasses}"
+            >
+              <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeClasses}">
+                ${letter}
+              </span>
+              <span class="text-sm sm:text-base leading-snug">${formatRichText(optText)}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join('');
+
+        // Global question index (Q1 - Q15)
+        const globalNum = QUESTIONS.findIndex(item => item.id === q.id) + 1;
+
+        return `
+          <article class="bg-white rounded-2xl border ${cardBorder} p-5 sm:p-6 shadow-sm transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-navy-900 bg-slate-100 px-2.5 py-1 rounded-lg">
+                  Q${globalNum}
+                </span>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${badgeColor}">
+                  ${q.worksheetLabel} • #${q.qNum}
+                </span>
+                <span class="text-xs text-slate-500 font-medium">
+                  ${q.lessonTag}
+                </span>
+              </div>
+              ${isAnswered ? `
+                <button onclick="clearSingleAnswer('${q.id}')" class="text-xs text-slate-400 hover:text-slate-700 underline">
+                  Clear choice
+                </button>
+              ` : ''}
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+              ${formatRichText(q.question)}
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${showFeedback ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-700 flex items-start gap-2.5">
+                <span class="text-base leading-none mt-0.5">💡</span>
+                <div>
+                  <span class="font-bold text-navy-900">Explanation:</span>
+                  ${formatRichText(q.explanation)}
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Render Flashcards
+    function renderFlashcard() {
+      const visible = getFilteredQuestions();
+      if (visible.length === 0) return;
+
+      if (state.fcIndex >= visible.length) state.fcIndex = 0;
+      if (state.fcIndex < 0) state.fcIndex = visible.length - 1;
+
+      const q = visible[state.fcIndex];
+      document.getElementById('fc-counter').textContent = `Card ${state.fcIndex + 1} of ${visible.length}`;
+      document.getElementById('fc-worksheet-tag').textContent = `${q.worksheetLabel} • ${q.lessonTag}`;
+      document.getElementById('fc-front-text').innerHTML = formatRichText(q.question);
+
+      const optList = q.options.map((o, i) => `<div><strong>${q.optionLetters[i]}.</strong> ${formatRichText(o)}</div>`).join('');
+      document.getElementById('fc-front-options').innerHTML = optList;
+
+      const correctLetter = q.optionLetters[q.correctIndex];
+      const correctText = q.options[q.correctIndex];
+      document.getElementById('fc-back-answer').textContent = `${correctLetter}. ${correctText}`;
+      document.getElementById('fc-back-explanation').innerHTML = formatRichText(q.explanation);
+
+      const inner = document.getElementById('fc-inner');
+      if (state.fcFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function flipFlashcard() {
+      state.fcFlipped = !state.fcFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      state.fcFlipped = false;
+      state.fcIndex++;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      state.fcFlipped = false;
+      state.fcIndex--;
+      renderFlashcard();
+    }
+
+    // Quiz Interaction Handlers
+    function selectAnswer(questionId, optionIndex) {
+      state.userAnswers[questionId] = optionIndex;
+      saveState();
+      renderAll();
+    }
+
+    function clearSingleAnswer(questionId) {
+      delete state.userAnswers[questionId];
+      saveState();
+      renderAll();
+    }
+
+    function setFilter(filterKey) {
+      state.filter = filterKey;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderAll();
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      const quizBtn = document.getElementById('mode-quiz-btn');
+      const fcBtn = document.getElementById('mode-flashcard-btn');
+      const quizSec = document.getElementById('quiz-container');
+      const fcSec = document.getElementById('flashcard-container');
+      const revealBtn = document.getElementById('reveal-all-btn');
+
+      if (newMode === 'quiz') {
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+        fcBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        quizSec.classList.remove('hidden');
+        fcSec.classList.add('hidden');
+        revealBtn.classList.remove('hidden');
+      } else {
+        fcBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        fcSec.classList.remove('hidden');
+        quizSec.classList.add('hidden');
+        revealBtn.classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    function toggleRevealAll() {
+      state.revealAll = !state.revealAll;
+      const btn = document.getElementById('reveal-all-btn');
+      if (state.revealAll) {
+        btn.textContent = 'Hide Answer Key';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-navy-950 border border-amber-500 shadow-sm transition';
+      } else {
+        btn.textContent = 'Show Answer Key';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition';
+      }
+      renderQuiz();
+    }
+
+    function retryIncorrect() {
+      Object.keys(state.userAnswers).forEach(qId => {
+        const q = QUESTIONS.find(item => item.id === qId);
+        if (q && state.userAnswers[qId] !== q.correctIndex) {
+          delete state.userAnswers[qId];
+        }
+      });
+      saveState();
+      state.filter = 'all';
+      renderAll();
+    }
+
+    function resetProgress() {
+      state.userAnswers = {};
+      state.revealAll = false;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      state.confettiShown = false;
+      const btn = document.getElementById('reveal-all-btn');
+      btn.textContent = 'Show Answer Key';
+      btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition';
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      updateFilterUI();
+      updateScoreboard();
+      if (state.mode === 'quiz') {
+        renderQuiz();
+      } else {
+        renderFlashcard();
+      }
+    }
+
+    // ================= INTERACTIVE LIVE WEB DEV PLAYGROUND LOGIC =================
+    function toggleWebLab() {
+      const body = document.getElementById('weblab-body');
+      const chev = document.getElementById('weblab-chevron');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        chev.textContent = 'Close Lab ▲';
+      } else {
+        body.classList.add('hidden');
+        chev.textContent = 'Open Lab ▼';
+      }
+    }
+
+    function switchLabTab(tabName) {
+      const formTab = document.getElementById('lab-tab-form');
+      const respTab = document.getElementById('lab-tab-responsive');
+      const formPanel = document.getElementById('lab-panel-form');
+      const respPanel = document.getElementById('lab-panel-responsive');
+
+      if (tabName === 'form') {
+        formTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition';
+        respTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition';
+        formPanel.classList.remove('hidden');
+        respPanel.classList.add('hidden');
+      } else {
+        respTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition';
+        formTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition';
+        respPanel.classList.remove('hidden');
+        formPanel.classList.add('hidden');
+      }
+    }
+
+    function toggleDemoPassword() {
+      const pwdInput = document.getElementById('demo-password');
+      const typeLabel = document.getElementById('pwd-type-label');
+      const toggleText = document.getElementById('pwd-toggle-text');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        typeLabel.textContent = 'text';
+        toggleText.textContent = 'Mask with type="password" 🔒';
+      } else {
+        pwdInput.type = 'password';
+        typeLabel.textContent = 'password';
+        toggleText.textContent = 'Peek at hidden characters 👁';
+      }
+    }
+
+    function handleDemoFormSubmit(event) {
+      event.preventDefault();
+      const nameVal = document.getElementById('demo-name').value || 'Student';
+      const emailVal = document.getElementById('demo-email').value || 'student@school.edu';
+      const out = document.getElementById('demo-form-output');
+      out.classList.remove('hidden');
+      out.innerHTML = `✓ Form dispatched to <strong>action="/submit"</strong> → Payload: { name: "${nameVal}", email: "${emailVal}", password: "••••••••" }`;
+    }
+
+    // Responsive Viewport & CSS Class Simulator
+    let simState = {
+      width: 960,
+      color: 'royalblue',
+      classActive: true
+    };
+
+    function setSimWidth(px) {
+      document.getElementById('viewport-slider').value = px;
+      updateViewportSim(px);
+    }
+
+    function updateViewportSim(widthVal) {
+      const w = parseInt(widthVal, 10);
+      simState.width = w;
+      document.getElementById('viewport-width-readout').textContent = `${w}px`;
+
+      const frame = document.getElementById('sim-browser-frame');
+      frame.style.maxWidth = `${w}px`;
+
+      const grid = document.getElementById('sim-cards-grid');
+      const badge = document.getElementById('media-query-badge');
+
+      if (w <= 800) {
+        grid.className = 'grid grid-cols-1 gap-3 transition-all';
+        badge.textContent = 'Media Query Active: max-width: 800px (Stacked Mobile)';
+        badge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+      } else {
+        grid.className = 'grid grid-cols-2 gap-3 transition-all';
+        badge.textContent = 'Desktop Mode (> 800px) — 2-Column Grid';
+        badge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+      }
+    }
+
+    function setSimColor(cssColor, label) {
+      simState.color = cssColor;
+      document.getElementById('sim-color-readout').textContent = label;
+      applySimCardStyles();
+    }
+
+    function toggleSimClassStyle() {
+      simState.classActive = !simState.classActive;
+      const btn = document.getElementById('sim-class-btn');
+      if (simState.classActive) {
+        btn.textContent = '.highlight-card: ON';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-mono text-xs font-semibold shadow-sm transition';
+      } else {
+        btn.textContent = '.highlight-card: OFF';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-mono text-xs font-semibold transition';
+      }
+      applySimCardStyles();
+    }
+
+    function applySimCardStyles() {
+      document.querySelectorAll('.sim-card').forEach(card => {
+        if (simState.classActive) {
+          card.style.backgroundColor = simState.color;
+          card.style.color = '#ffffff';
+          card.style.border = 'none';
+        } else {
+          card.style.backgroundColor = '#f8fafc';
+          card.style.color = '#1e293b';
+          card.style.border = '1px solid #cbd5e1';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
